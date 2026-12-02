@@ -1,55 +1,53 @@
-# Banda de Agentes 🎸
+# Banca de agentes
 
-Cinco agentes do [Claude Code](https://claude.com/claude-code) que revisam o seu projeto antes de subir. Quatro deles atacam o código ao mesmo tempo, cada um de um jeito, e o chefe lê tudo e dá o veredito: **APROVADO** ou **REPROVADO**, com um documento do que precisa corrigir.
+Cinco agentes para o [Claude Code](https://claude.com/claude-code) que revisam um projeto antes de ele ir para o ar. Quatro trabalham ao mesmo tempo, cada um atrás de um tipo de problema. O quinto, o chefe, lê os relatórios, decide se o projeto está aprovado ou reprovado e entrega um documento com tudo que precisa ser corrigido.
 
-| Agente | Papel |
+| Agente | O que faz |
 |---|---|
-| 🔴 `hacker` | Tenta invadir o código: injeção, XSS, rotas sem login, segredos expostos, dependências vulneráveis. Mostra como explorar e a causa de cada falha. |
-| 🟡 `usuario-confuso` | Usa o programa do jeito mais errado possível (campo vazio, emoji, `<script>`, clique duplo, voltar no navegador) até algo quebrar. |
-| 🔵 `programador-senior` | Aponta código repetido, nomes que ninguém entende, funções gigantes, código morto. Sugere nomes melhores e dá nota ao código. |
-| 🟢 `testador` | Roda a suíte de testes, o build e o lint, executa cada caso de uso e mostra uma tabela PASSOU/FALHOU com evidência. |
-| 🟣 `chefe` | Lê os quatro relatórios, junta duplicados, confere os itens graves e escreve o relatório final com a lista de correções. |
+| `hacker` | Procura brechas de segurança: injeção, XSS, rotas sem login, segredos no código e dependências vulneráveis. Para cada falha, mostra como explorar e qual trecho a causa. |
+| `usuario-confuso` | Usa o programa do jeito errado (campo vazio, texto gigante, `<script>`, clique duplo, voltar no navegador) até algo quebrar. |
+| `programador-senior` | Aponta código repetido, nomes ruins, funções gigantes e código morto, sugere nomes melhores e dá uma nota ao código. |
+| `testador` | Roda os testes, o build e o lint, executa cada caso de uso e monta uma tabela de PASSOU/FALHOU com a saída de cada um. |
+| `chefe` | Lê os quatro relatórios, junta os problemas repetidos, confere no código os mais graves e escreve o relatório final. |
 
 ## Instalação
 
-Clone o repositório e copie os arquivos para a sua pasta de configuração do Claude Code (assim valem para todos os projetos).
+Clone o repositório e copie os arquivos para a pasta de configuração do Claude Code. Assim a banca fica disponível em qualquer projeto.
 
-**Windows (PowerShell)**
+Windows (PowerShell):
 ```powershell
-git clone https://github.com/MatheusF171/banda-de-agentes.git
+git clone https://github.com/MatheusF171/banca-de-agentes.git
 New-Item -ItemType Directory -Force "$HOME\.claude\agents", "$HOME\.claude\skills" | Out-Null
-Copy-Item banda-de-agentes\agents\*.md "$HOME\.claude\agents\" -Force
-Copy-Item banda-de-agentes\skills\banda "$HOME\.claude\skills\" -Recurse -Force
+Copy-Item banca-de-agentes\agents\*.md "$HOME\.claude\agents\" -Force
+Copy-Item banca-de-agentes\skills\banca "$HOME\.claude\skills\" -Recurse -Force
 ```
 
-**macOS / Linux**
+macOS e Linux:
 ```bash
-git clone https://github.com/MatheusF171/banda-de-agentes.git
+git clone https://github.com/MatheusF171/banca-de-agentes.git
 mkdir -p ~/.claude/agents ~/.claude/skills
-cp banda-de-agentes/agents/*.md ~/.claude/agents/
-cp -r banda-de-agentes/skills/banda ~/.claude/skills/
+cp banca-de-agentes/agents/*.md ~/.claude/agents/
+cp -r banca-de-agentes/skills/banca ~/.claude/skills/
 ```
 
-Depois abra uma sessão nova do Claude Code.
+Depois, abra uma sessão nova do Claude Code.
 
 ## Uso
 
-Na pasta do projeto:
+Dentro da pasta do projeto, digite:
 
 ```
-/banda
+/banca
 ```
 
-Você também pode dar um foco: `/banda src/api` ou `/banda só o login`.
+Para revisar só uma parte, passe um foco: `/banca src/api` ou `/banca só o login`.
 
-1. Hacker, usuário confuso, programador sênior e testador trabalham em paralelo e escrevem seus relatórios em `banda-relatorios/`.
-2. O chefe lê os quatro e escreve `banda-relatorios/RELATORIO-FINAL.md`, com o veredito, um placar e uma lista de correções em P0 (bloqueia a subida), P1 e P2, cada uma com arquivo, linha e como corrigir.
-3. Nada é corrigido sozinho: o Claude pergunta se você quer começar pelos P0.
+Os quatro avaliadores escrevem seus relatórios em `banca-relatorios/`. Em seguida, o chefe lê tudo e cria `banca-relatorios/RELATORIO-FINAL.md` com o veredito, um placar por agente e a lista de correções por prioridade: P0 impede a subida, P1 deve ser corrigido logo depois e P2 fica para quando der. Cada item traz o arquivo, a linha e como corrigir. O Claude não mexe no código sozinho; ele pergunta antes de começar pelos P0.
 
-**Reprova quando há:** falha de segurança crítica ou alta, perda de dados, app que cai, build quebrado ou fluxo principal falhando nos testes.
+O projeto é reprovado se houver falha de segurança crítica ou alta, perda de dados, app que cai, build quebrado ou fluxo principal falhando nos testes.
 
 ## Observações
 
-- Coloque `banda-relatorios/` no seu `.gitignore` para não versionar os relatórios.
-- Rodar a banda gasta bastante (5 agentes lendo o projeto inteiro). Use antes de subir, não a cada mudança.
-- O hacker só ataca o código local e localhost, e mascara qualquer segredo que encontrar no relatório.
+- Coloque `banca-relatorios/` no `.gitignore` para não versionar os relatórios.
+- Cada rodada consome bastante do seu limite de uso, porque são cinco agentes lendo o projeto inteiro. Rode antes de publicar, e não a cada mudança.
+- O hacker só ataca o código local e o localhost, e esconde no relatório qualquer segredo que encontrar.
